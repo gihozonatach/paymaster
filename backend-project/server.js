@@ -55,6 +55,15 @@ async function initDb() {
       )
     `);
     await connection.query(`
+      CREATE TABLE IF NOT EXISTS users (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        email VARCHAR(100) UNIQUE NOT NULL,
+        password VARCHAR(255) NOT NULL,
+        fullName VARCHAR(100) NOT NULL,
+        createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+    await connection.query(`
       CREATE TABLE IF NOT EXISTS salaries (
         id INT AUTO_INCREMENT PRIMARY KEY,
         employeeNumber VARCHAR(20) NOT NULL,
@@ -74,23 +83,23 @@ async function initDb() {
 
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 
-app.post('/api/login', (req, res) => {
-  const { username, password } = req.body;
+app.post('/api/signup', async (req, res) => {
+  try {
+    const { email, password, fullName } = req.body;
+    
+    if (!email || !password || !fullName) {
+      return res.status(400).json({ success: false, message: 'Email, password, and full name are required.' });
+    }
 
-  const adminUser = process.env.ADMIN_USER;
-  const adminPassword = process.env.ADMIN_PASSWORD;
-
-  // Fail fast if not configured (keeps secrets out of the repo)
-  if (!adminUser || !adminPassword) {
-    return res.status(500).json({ success: false, message: 'Server auth is not configured.' });
+    await pool.query('INSERT INTO users (email, password, fullName) VALUES (?, ?, ?)', [email, password, fullName]);
+    res.status(201).json({ success: true, message: 'Account created successfully.', user: { email, fullName } });
+  } catch (error) {
+    if (error.code === 'ER_DUP_ENTRY') {
+      return res.status(400).json({ success: false, message: 'Email already exists.' });
+    }
+    res.status(500).json({ error: error.message });
   }
-
-  if (username === adminUser && password === adminPassword) {
-    return res.json({ success: true, message: 'Login successful.', user: { username } });
-  }
-  return res.status(401).json({ success: false, message: 'Invalid username or password.' });
 });
-
 
 app.get('/api/employees', async (_req, res) => {
   try {

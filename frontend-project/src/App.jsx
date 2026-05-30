@@ -4,14 +4,14 @@ import axios from 'axios';
 const api = axios.create({ baseURL: 'http://localhost:5000/api' });
 
 export default function App() {
-  const [loggedIn, setLoggedIn] = useState(false);
+  const [signedUp, setSignedUp] = useState(false);
   const [page, setPage] = useState('employee');
   const [employees, setEmployees] = useState([]);
   const [departments, setDepartments] = useState([]);
   const [salaries, setSalaries] = useState([]);
   const [reports, setReports] = useState(null);
   const [message, setMessage] = useState('');
-  const [loginForm, setLoginForm] = useState({ username: '', password: '' });
+  const [signupForm, setSignupForm] = useState({ email: '', password: '', fullName: '' });
 
   const [employeeForm, setEmployeeForm] = useState({ employeeNumber: '', firstName: '', lastName: '', address: '', position: '', telephone: '', gender: 'Male', hiredDate: '', departmentCode: '' });
   const [departmentForm, setDepartmentForm] = useState({ departmentCode: '', departmentName: '' });
@@ -32,17 +32,17 @@ export default function App() {
 
   useEffect(() => { loadData(); }, []);
 
-  const login = async (e) => {
+  const signup = async (e) => {
     e.preventDefault();
     try {
-      const res = await api.post('/login', loginForm);
+      const res = await api.post('/signup', signupForm);
       if (res.data.success) {
-        setLoggedIn(true);
-        setMessage('');
+        setSignedUp(true);
+        setMessage('Account created successfully!');
         await loadData();
       }
     } catch (err) {
-      setMessage('Invalid username or password.');
+      setMessage(err.response?.data?.message || 'Signup failed. Please try again.');
     }
   };
 
@@ -70,16 +70,18 @@ export default function App() {
     await loadData();
   };
 
-  if (!loggedIn) {
+  if (!signedUp) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-blue-100 to-slate-200 p-4">
         <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-          <h2 className="mb-2 text-2xl font-bold text-slate-900">EPMS Login</h2>
+          <h2 className="mb-2 text-2xl font-bold text-slate-900">Create Account</h2>
+          <p className="mb-4 text-sm text-slate-600">Sign up for EPMS</p>
 
-          <form onSubmit={login} className="space-y-4">
-            <input className="w-full rounded-lg border p-3" placeholder="Username" value={loginForm.username} onChange={(e) => setLoginForm({ ...loginForm, username: e.target.value })} />
-            <input type="password" className="w-full rounded-lg border p-3" placeholder="Password" value={loginForm.password} onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })} />
-            <button type="submit" className="w-full rounded-lg bg-blue-600 p-3 font-semibold text-white hover:bg-blue-700">Sign In</button>
+          <form onSubmit={signup} className="space-y-4">
+            <input className="w-full rounded-lg border p-3" placeholder="Full Name" value={signupForm.fullName} onChange={(e) => setSignupForm({ ...signupForm, fullName: e.target.value })} required />
+            <input type="email" className="w-full rounded-lg border p-3" placeholder="Email" value={signupForm.email} onChange={(e) => setSignupForm({ ...signupForm, email: e.target.value })} required />
+            <input type="password" className="w-full rounded-lg border p-3" placeholder="Password" value={signupForm.password} onChange={(e) => setSignupForm({ ...signupForm, password: e.target.value })} required />
+            <button type="submit" className="w-full rounded-lg bg-blue-600 p-3 font-semibold text-white hover:bg-blue-700">Sign Up</button>
           </form>
           {message && <p className="mt-3 text-sm text-red-600">{message}</p>}
         </div>
@@ -99,7 +101,6 @@ export default function App() {
             {['employee','department','salary','reports'].map((item) => (
               <button key={item} onClick={() => setPage(item)} className={`rounded-md px-3 py-2 text-sm font-semibold ${page === item ? 'bg-blue-600' : 'hover:bg-slate-800'}`}>{item.charAt(0).toUpperCase() + item.slice(1)}</button>
             ))}
-            <button onClick={() => setLoggedIn(false)} className="rounded-md bg-red-500 px-3 py-2 text-sm font-semibold hover:bg-red-600">Logout</button>
           </div>
         </div>
       </nav>
@@ -110,7 +111,6 @@ export default function App() {
             {['employee','department','salary','reports'].map((item) => (
               <button key={item} onClick={() => setPage(item)} className={`rounded-lg border px-4 py-3 text-left text-sm font-semibold ${page === item ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-slate-200 hover:bg-slate-50'}`}>{item.charAt(0).toUpperCase() + item.slice(1)}</button>
             ))}
-            <button onClick={() => setLoggedIn(false)} className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-left text-sm font-semibold text-red-700 hover:bg-red-100">Logout</button>
           </div>
         </aside>
         <main className="flex-1 rounded-xl bg-white p-4 shadow">
