@@ -1,0 +1,31 @@
+# Root ignores
+# Node
+node_modules/
+**/node_modules/
+
+# Build outputs (front-end)
+frontend-project/build/
+**/build/
+**/dist/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment variables / secrets
+.env
+.env.*
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+
+.vscode/
+.idea/
+*.iml
+
+# Coverage
+coverage/
+
